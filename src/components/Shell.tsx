@@ -1,0 +1,46 @@
+import type { ReactNode } from 'react';
+import { Icon, Avatar } from './ui';
+import { useStore } from '../state/store';
+import { isOverdue } from '../state/selectors';
+
+const nav: [string, [string, string, string][]][] = [
+  ['Workspace', [['Overview', 'overview', 'overview'], ['Pipeline', 'pipeline', 'pipeline'], ['Projects', 'projects', 'projects']]],
+  ['Finance', [['Billing & invoices', 'invoice', 'billing'], ['Revenue', 'revenue', 'revenue'], ['Partner payables', 'payables', 'payables']]],
+  ['Company', [['People', 'people', 'people'], ['Settings', 'settings', 'settings']]],
+];
+
+export const Logo = () => (
+  <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0F766E" /><path d="M6 17c3-5 6-5 8 0s5 5 8 0" stroke="#E3F2EF" strokeWidth="2.2" strokeLinecap="round" /><path d="M6 11.5c3-5 6-5 8 0s5 5 8 0" stroke="#E3F2EF" strokeOpacity=".5" strokeWidth="2.2" strokeLinecap="round" /></svg>
+);
+
+export function Shell({ route, crumbs, children }: { route: string; crumbs: [string, string?][]; children: ReactNode }) {
+  const { db } = useStore();
+  const overdue = db.termins.filter(isOverdue).length;
+  return (
+    <div className="app">
+      <a className="skip" href="#main">Skip to content</a>
+      <aside className="sb">
+        <div className="brand"><Logo /><b>arus</b><small>ERP</small></div>
+        <nav aria-label="Main">
+          {nav.map(([g, items]) => (
+            <div key={g}><div className="grp">{g}</div>
+              {items.map(([label, icon, r]) => (
+                <a key={r} className={`nav ${route === r ? 'on' : ''}`} href={`#/${r}`} aria-current={route === r ? 'page' : undefined}>
+                  <Icon name={icon} />{label}{r === 'billing' && overdue > 0 && <span className="count" aria-label={`${overdue} overdue`}>{overdue}</span>}
+                </a>))}
+            </div>))}
+        </nav>
+        <div className="user"><Avatar id="DS" /><div><b>Dewi Santoso</b><span>Head of Business</span></div></div>
+      </aside>
+      <div className="main">
+        <header className="top">
+          <div className="crumb">{crumbs.map(([t, href], i) => i < crumbs.length - 1 ? <span key={t}><a href={href}>{t}</a><Icon name="chevron-right" size={16} /></span> : <b key={t}>{t}</b>)}</div>
+          <label className="search"><Icon name="search" size={16} /><input placeholder="Search projects, clients, invoices" aria-label="Search" onKeyDown={(e) => { if (e.key === 'Enter') location.hash = `#/projects?q=${encodeURIComponent((e.target as HTMLInputElement).value)}`; }} /><kbd>↵</kbd></label>
+          <a className="iconbtn" href="#/billing" aria-label="Notifications"><Icon name="bell" />{overdue > 0 && <span className="pip" />}</a>
+        </header>
+        <main id="main" className="content">{children}</main>
+        <p className="note">Concept project by Raka Ammarputra · all names and figures are sample data</p>
+      </div>
+    </div>
+  );
+}
