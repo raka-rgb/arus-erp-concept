@@ -347,3 +347,61 @@ th { background: var(--subtle); border-bottom: 0; color: var(--ink-2); }
 
 .empty-char { height: 150px; width: auto; }
 .sb-char { display: flex; justify-content: center; align-items: flex-end; gap: 2px; width: auto; } .sb-char img { height: 150px; width: auto; }
+
+/* ---------- Responsive: tablet and phone. The sidebar becomes a drawer behind a menu button; wide tables
+   scroll inside their card instead of stretching the page; the kanban scrolls sideways one column at a time. ---------- */
+.nav-btn, .sb-close, .sb-scrim { display: none; }
+@media (max-width: 1100px) {
+  .app { min-width: 0; grid-template-columns: 1fr; padding: 12px; }
+  .narrow-note { display: none !important; }
+  .sb { position: fixed; z-index: 70; top: 8px; left: 8px; bottom: 8px; width: min(300px, calc(100vw - 48px)); height: auto; overflow-y: auto;
+    transform: translateX(calc(-100% - 16px)); transition: transform .26s var(--ease); box-shadow: 0 24px 60px -20px rgba(16, 24, 32, .45); }
+  .nav-open .sb { transform: none; }
+  .sb-scrim { display: block; position: fixed; inset: 0; z-index: 65; background: rgba(15, 26, 31, .38); animation: fade .2s var(--ease); }
+  .sb-close { display: grid; position: absolute; top: 12px; right: 10px; }
+  .nav-btn { display: grid; flex: none; }
+  .nav { height: 44px; }
+  .top { top: 8px; padding: 0 12px 0 10px; }
+  .col-side { width: auto; }
+  .row:not(:has(> .kpi)) { flex-direction: column; }
+  .row:has(> .kpi) { flex-wrap: wrap; gap: 12px; } .row:has(> .kpi) > .kpi { flex: 1 1 calc(50% - 6px); }
+  .card.flush, .card:has(> table) { overflow-x: auto; } .card table { min-width: 640px; } .card table.compact { min-width: 420px; }
+  .kan { grid-template-columns: repeat(4, minmax(272px, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .kan > * { scroll-snap-align: start; }
+  .defs { flex-direction: column; }
+}
+@media (max-width: 640px) {
+  .app { padding: 8px; } .main { gap: 12px; } .content { gap: 18px; padding-top: 4px; }
+  .top { height: 60px; gap: 8px; border-radius: 14px; }
+  .crumb { display: none; }
+  .search { width: auto; flex: 1; min-width: 0; margin-left: 0; height: 40px; } .search kbd { display: none; }
+  .iconbtn { width: 40px; height: 40px; } .btn { height: 40px; }
+  h1 { font-size: 22px; line-height: 28px; letter-spacing: -.3px; }
+  .ph { flex-wrap: wrap; align-items: flex-start; } .ph .t { flex: 1 1 100%; }
+  .card { padding: 16px; border-radius: 14px; } .card.flush { padding: 0; }
+  .kpi { padding: 14px 16px; } .kpi .v { font-size: 24px; line-height: 30px; }
+  .tabs { overflow-x: auto; gap: 20px; white-space: nowrap; scrollbar-width: none; }
+  .kan { grid-template-columns: repeat(4, 84%); gap: 10px; }
+  .fact-row { grid-template-columns: 1fr 1fr; row-gap: 14px; } .fact-row > div { padding: 2px 14px; } .fact-row > div:nth-child(odd) { border-left: 0; }
+  .stepper-card { padding: 14px 16px; overflow-x: auto; } .stepper { min-width: 560px; }
+  .modal { width: calc(100vw - 24px); padding: 18px; } .drawer { width: 100vw; }
+  .pop { width: min(300px, calc(100vw - 56px)); }
+  .note { padding: 0 4px 8px; }
+}
+.att-card { width: 460px; gap: 0; flex: none; }
+@media (max-width: 1100px) { .att-card { width: auto; } }
+/* Charts keep a readable scale on phones and scroll sideways instead of shrinking their labels. */
+@media (max-width: 640px) { .chart-x { overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: thin; } .chart-x svg { min-width: 620px; } }
+/* Touch: on phones every control reaches a 40px target and no running text sits below 12px. */
+@media (max-width: 640px) {
+  .grp { min-height: 40px; } .seg button { min-height: 38px; } .chip { min-height: 40px; } .btn.sm, .btn.s.sm { height: 40px; }
+  .deal-menu .iconbtn { width: 40px; height: 40px; }
+  .def-btn { position: relative; } .def-btn::after { content: ""; position: absolute; inset: -14px; }
+  .tiny, .nav .count, .tabs .n { font-size: 12px; line-height: 16px; }
+}
+@media (max-width: 640px) { .card table td, .card table th { white-space: nowrap; } }
+/* A closed drawer is out of the tab order; opening it moves focus to its close button. */
+@media (max-width: 1100px) {
+  .sb { visibility: hidden; transition: transform .26s var(--ease), visibility 0s .26s; }
+  .nav-open .sb { visibility: visible; transition: transform .26s var(--ease); }
+}

@@ -43,7 +43,7 @@ export default function Overview() {
         </section>
       </div>
       <div className="row">
-        <section className="card" style={{ width: 460, gap: 0 }} aria-labelledby="att-h"><div className="hd" style={{ paddingBottom: 12 }}><h2 className="grow" id="att-h">Needs attention</h2><span className="badge b-due">{att.length}</span></div>
+        <section className="card att-card" aria-labelledby="att-h"><div className="hd" style={{ paddingBottom: 12 }}><h2 className="grow" id="att-h">Needs attention</h2><span className="badge b-due">{att.length}</span></div>
           {att.length === 0 && <p className="small" style={{ padding: '12px 0' }}>Nothing needs you today.</p>}
           {att.slice(0, 5).map((a) => (
             <a key={a.title} className="att" href={a.href}><span className={`att-ic c-${kindIcon[a.kind][1]}`}><Icon name={kindIcon[a.kind][0]} size={16} /></span><span className="grow"><b>{a.title}</b><span className="small">{a.detail}</span></span><Icon name="chevron-right" size={16} className="faint" /></a>))}
