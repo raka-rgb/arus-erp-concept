@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icon, Avatar } from './ui';
 import { useStore } from '../state/store';
 import { isOverdue } from '../state/selectors';
@@ -16,6 +16,8 @@ export const Logo = () => (
 export function Shell({ route, crumbs, children }: { route: string; crumbs: [string, string?][]; children: ReactNode }) {
   const { db } = useStore();
   const overdue = db.termins.filter(isOverdue).length;
+  const [shut, setShut] = useState<string[]>([]);
+  const group = nav.find(([, items]) => items.some((i) => i[2] === route))?.[0] ?? 'Workspace';
   return (
     <div className="app">
       <a className="skip" href="#main">Skip to content</a>
@@ -23,18 +25,19 @@ export function Shell({ route, crumbs, children }: { route: string; crumbs: [str
         <div className="brand"><Logo /><b>arus</b><small>ERP</small></div>
         <nav aria-label="Main">
           {nav.map(([g, items]) => (
-            <div key={g}><div className="grp">{g}</div>
-              {items.map(([label, icon, r]) => (
+            <div key={g}><button className="grp" aria-expanded={!shut.includes(g)} onClick={() => setShut(shut.includes(g) ? shut.filter((x) => x !== g) : [...shut, g])}>{g}<Icon name="chevron-right" size={14} /></button>
+              {!shut.includes(g) && items.map(([label, icon, r]) => (
                 <a key={r} className={`nav ${route === r ? 'on' : ''}`} href={`#/${r}`} aria-current={route === r ? 'page' : undefined}>
                   <Icon name={icon} />{label}{r === 'billing' && overdue > 0 && <span className="count" aria-label={`${overdue} overdue`}>{overdue}</span>}
                 </a>))}
             </div>))}
         </nav>
+        <img className="sb-char" src={`${import.meta.env.BASE_URL}characters/team-office.png`} alt="" width={129} height={159} />
         <div className="user"><Avatar id="DS" /><div><b>Dewi Santoso</b><span>Head of Business</span></div></div>
       </aside>
       <div className="main">
         <header className="top">
-          <div className="crumb">{crumbs.map(([t, href], i) => i < crumbs.length - 1 ? <span key={t}><a href={href}>{t}</a><Icon name="chevron-right" size={16} /></span> : <b key={t}>{t}</b>)}</div>
+          <div className="crumb">{crumbs.length === 1 ? <span className="crumb-group">{group}</span> : crumbs.map(([t, href], i) => i < crumbs.length - 1 ? <span key={t}><a href={href}>{t}</a><Icon name="chevron-right" size={16} /></span> : <b key={t}>{t}</b>)}</div>
           <label className="search"><Icon name="search" size={16} /><input placeholder="Search projects, clients, invoices" aria-label="Search" onKeyDown={(e) => { if (e.key === 'Enter') location.hash = `#/projects?q=${encodeURIComponent((e.target as HTMLInputElement).value)}`; }} /><kbd>↵</kbd></label>
           <a className="iconbtn" href="#/billing" aria-label="Notifications"><Icon name="bell" />{overdue > 0 && <span className="pip" />}</a>
         </header>

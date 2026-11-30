@@ -12,8 +12,8 @@ export function BarChart({ data, height = 190 }: { data: { label: number; a: num
       {data.map((d, i) => { const cx = x0 + i * cw + cw / 2; return (
         <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
           <rect x={cx - cw / 2} y="0" width={cw} height={H + 4} fill={hover === i ? '#F4F6F7' : 'transparent'} />
-          <rect x={cx - 26} y={y(d.b)} width="24" height={H + 4 - y(d.b)} rx="4" fill="#C9D1D7" />
-          {d.a > 0 && <rect x={cx + 2} y={y(d.a)} width="24" height={H + 4 - y(d.a)} rx="4" fill="#0F766E" />}
+          <rect x={cx - 26} y={y(d.b)} width="24" height={H + 4 - y(d.b)} rx="4" className="bar" fill="#C9D1D7" />
+          {d.a > 0 && <rect x={cx + 2} y={y(d.a)} width="24" height={H + 4 - y(d.a)} rx="4" className="bar" fill="#0F766E" />}
           <text x={cx} y={H + 24} textAnchor="middle" fontSize="12" fill="#8A949E">{monthName(d.label)}</text>
           {hover === i && <g><rect x={Math.min(cx - 70, W - 150)} y="2" width="140" height="44" rx="6" fill="#101820" /><text x={Math.min(cx - 60, W - 140)} y="20" fontSize="12" fill="#fff">Paid {rp(d.a)}</text><text x={Math.min(cx - 60, W - 140)} y="37" fontSize="12" fill="#9FB0B6">Projected {rp(d.b)}</text></g>}
         </g>); })}
@@ -32,8 +32,8 @@ export function RevenueChart({ data, todayMonth }: { data: { month: number; paid
       {data.map((d, i) => { const cx = x0 + i * cw + cw / 2; return (
         <g key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
           <rect x={cx - cw / 2} y="0" width={cw} height={H + 4} fill={hover === i ? '#F4F6F7' : 'transparent'} />
-          <rect x={cx - 13} y={y(d.paid)} width="26" height={H + 4 - y(d.paid)} rx="3" fill="#0F766E" />
-          {d.unpaid > 0 && <rect x={cx - 13} y={y(d.paid + d.unpaid)} width="26" height={y(d.paid) - y(d.paid + d.unpaid) - 2} rx="3" fill="#A15C07" />}
+          <rect x={cx - 13} y={y(d.paid)} width="26" height={H + 4 - y(d.paid)} rx="3" className="bar" fill="#0F766E" />
+          {d.unpaid > 0 && <rect x={cx - 13} y={y(d.paid + d.unpaid)} width="26" height={y(d.paid) - y(d.paid + d.unpaid) - 2} rx="3" className="bar" fill="#A15C07" />}
           <text x={cx} y={H + 26} textAnchor="middle" fontSize="12" fill={i === todayMonth ? '#101820' : '#8A949E'} fontWeight={i === todayMonth ? 600 : 400}>{monthName(i)}</text>
         </g>); })}
       <polyline fill="none" stroke="#56616C" strokeWidth="2" strokeDasharray="5 4" points={data.map((d, i) => `${x0 + i * cw + cw / 2},${y(d.projected)}`).join(' ')} />

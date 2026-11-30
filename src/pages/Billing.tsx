@@ -29,9 +29,9 @@ export default function Billing({ openId }: { openId?: string }) {
       <div className="ph"><div className="t"><h1>Billing &amp; invoices</h1><p className="sub">Invoices sent to clients, and what is still owed today</p></div></div>
       <div className="row">
         <Kpi label="Current (not yet due)" value={rp(sum(current))} delta={`${current.length} invoices`} />
-        <Kpi label="1–30 days overdue" value={rp(sum(b30))} delta={`${b30.length} invoices`} tone={b30.length ? 'down' : 'up'} />
-        <Kpi label="31–60 days overdue" value={rp(sum(b60))} delta={`${b60.length} invoices`} tone={b60.length ? 'down' : 'up'} />
-        <Kpi label="Over 60 days" value={rp(sum(b90))} delta={b90.length ? `${b90.length} invoices` : 'None'} tone={b90.length ? 'down' : 'up'} />
+        <Kpi label="1–30 days overdue" value={rp(sum(b30))} delta={`${b30.length} invoices`} tone={b30.length ? 'down' : undefined} />
+        <Kpi label="31–60 days overdue" value={rp(sum(b60))} delta={`${b60.length} invoices`} tone={b60.length ? 'down' : undefined} />
+        <Kpi label="Over 60 days" value={rp(sum(b90))} delta={b90.length ? `${b90.length} invoices` : 'None'} tone={b90.length ? 'down' : undefined} />
       </div>
       <div className="tabs" role="tablist">{(Object.keys(lists) as Tab[]).map((t) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t} <i className="n">{lists[t].length}</i></button>)}</div>
       <div className="card flush">
@@ -41,7 +41,7 @@ export default function Billing({ openId }: { openId?: string }) {
               <tr key={t.id} className={`click ${t.id === openId ? 'sel' : ''}`} onClick={() => (location.hash = `#/billing/${t.id}`)}>
                 <td className="mono">{t.invoiceNo ?? 'Not sent'}</td><td><b>{p.client}</b><span className="small">{p.name} · termin {t.n}</span></td><td className="muted">{date(t.issued)}</td><td className="muted">{date(t.due)}</td><td className="r">{rp(t.amount)}</td>
                 <td>{status(t)}</td>
-                <td className="r" onClick={(e) => e.stopPropagation()}>{t.status === 'ready' ? <button className="btn s sm" onClick={() => act({ type: 'SEND_INVOICE', terminId: t.id }, `Invoice sent to ${p.client}`)}>Send</button> : t.status === 'invoiced' ? <button className="btn g sm" onClick={() => setConfirm(t)}>Record payment</button> : null}</td></tr>); })}</tbody></table>)}
+                <td className="r" onClick={(e) => e.stopPropagation()}>{t.status === 'ready' ? <button className="btn s sm" onClick={() => act({ type: 'SEND_INVOICE', terminId: t.id }, `Invoice sent to ${p.client}`)}>Send</button> : t.status === 'invoiced' ? <button className="btn s sm" onClick={() => setConfirm(t)}>Record payment</button> : null}</td></tr>); })}</tbody></table>)}
       </div>
 
       {sel && (() => { const p = proj(sel); const held = db.bills.filter((b) => b.fundedBy === sel.id && !b.paidOn); return (
@@ -56,7 +56,7 @@ export default function Billing({ openId }: { openId?: string }) {
               {sel.status === 'paid' && <li><span className="c-green"><Icon name="check" size={13} /></span><div><b>Paid</b><span className="tiny">{date(sel.paidOn, true)}</span></div></li>}
               {sel.status === 'invoiced' && <li><span className="c-grey"><Icon name="clock" size={13} /></span><div><b>Next automatic reminder</b><span className="tiny">{date(addDays(TODAY, 3), true)}</span></div></li>}
             </ul></div>
-            {held.length > 0 && <div className="def"><Icon name="info" size={16} /><span>{held.length} partner payment{held.length > 1 ? 's' : ''} ({rp(held.reduce((s, b) => s + b.amount, 0))}) stay on hold until this is paid.</span></div>}
+            {held.length > 0 && <div className="def"><Icon name="info" size={16} /><span>{held.length} partner payment{held.length > 1 ? 's' : ''} ({rp(held.reduce((s, b) => s + b.amount, 0))}) stays on hold until this is paid.</span></div>}
           </div>
           {sel.status === 'invoiced' && <div className="dr-foot"><button className="btn s" onClick={() => setConfirm(sel)}>Record payment</button><button className="btn p" onClick={() => act({ type: 'SEND_REMINDER', terminId: sel.id }, `Reminder sent to ${p.client}`)}><Icon name="send" size={16} />Send reminder</button></div>}
           {sel.status === 'ready' && <div className="dr-foot"><button className="btn p" onClick={() => act({ type: 'SEND_INVOICE', terminId: sel.id }, `Invoice sent to ${p.client}`)}><Icon name="send" size={16} />Send invoice</button></div>}
@@ -72,7 +72,7 @@ export default function Billing({ openId }: { openId?: string }) {
 
 function status(t: Termin) {
   if (isOverdue(t)) return <Badge s="overdue">{daysOverdue(t)} days overdue</Badge>;
-  if (t.status === 'invoiced') { const d = daysBetween(TODAY, t.due); return <Badge s="invoiced">{d <= 3 ? `Due in ${d} day${d === 1 ? '' : 's'}` : 'Sent'}</Badge>; }
+  if (t.status === 'invoiced') { const d = daysBetween(TODAY, t.due); return <Badge s={d <= 3 ? 'soon' : 'invoiced'}>{d <= 3 ? `Due in ${d} day${d === 1 ? '' : 's'}` : 'Sent'}</Badge>; }
   if (t.status === 'paid') return <Badge s="paid">Paid {date(t.paidOn)}</Badge>;
   return <Badge s="ready">Ready to send</Badge>;
 }

@@ -36,7 +36,7 @@ export default function Overview() {
           <div className="legend"><span><i style={{ background: 'var(--teal)' }} />Paid</span><span><i style={{ background: 'var(--line-2)' }} />Projected</span></div></div>
           <BarChart data={m.map((x) => ({ label: x.month, a: x.paid, b: x.projected }))} />
           <a className="link" href="#/revenue">Open revenue <Icon name="chevron-right" size={14} /></a></section>
-        <section className="card" style={{ width: 380 }} aria-labelledby="pipe-h"><div><h2 id="pipe-h">Open pipeline</h2><p className="small">Deal value by stage · weighted by probability</p></div>
+        <section className="card" style={{ width: 380 }} aria-labelledby="pipe-h"><div><h2 id="pipe-h">Open pipeline</h2><p className="small">Bar length = deal value by stage. Weighted value (× probability) in brackets.</p></div>
           {stages.map((x) => (
             <a key={x.s} className="stage-row" href="#/pipeline"><div className="stage-top"><span>{x.s} <span className="faint">· {x.n}</span></span><span className="muted">{rp(x.value)} <span className="faint">({rp(x.weighted)})</span></span></div>
               <div className="prog"><i className={`fill-${x.s}`} style={{ width: `${(x.value / maxStage) * 100}%` }} /></div></a>))}

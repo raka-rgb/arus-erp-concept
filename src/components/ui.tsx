@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { CountUp } from './count';
 import { people } from '../data/seed';
 import type { ProjectStatus } from '../data/types';
 import { useStore } from '../state/store';
@@ -34,7 +35,7 @@ export const Icon = ({ name, size = 18, className = '' }: { name: string; size?:
 
 const statusClass: Record<string, string> = {
   Opportunity: 'b-opp', Proposal: 'b-pro', Negotiation: 'b-neg', Won: 'b-paid', Contract: 'b-con', Delivery: 'b-del', Invoiced: 'b-inv', Paid: 'b-paid', Closed: 'b-clo',
-  scheduled: 'b-opp', ready: 'b-del', invoiced: 'b-inv', paid: 'b-paid', overdue: 'b-due', hold: 'b-opp',
+  scheduled: 'b-opp', ready: 'b-del', invoiced: 'b-inv', paid: 'b-paid', overdue: 'b-due', hold: 'b-opp', soon: 'b-warn',
 };
 export const Badge = ({ s, children }: { s: ProjectStatus | string; children?: ReactNode }) => <span className={`badge ${statusClass[s] ?? 'b-opp'}`}>{children ?? s}</span>;
 
@@ -50,7 +51,7 @@ export const Kpi = ({ label, value, delta, tone, def }: { label: string; value: 
       <div className="l">{label}{def && (
         <button className="def-btn" aria-label={`How "${label}" is calculated`} aria-expanded={open} onClick={() => setOpen(!open)} onBlur={() => setOpen(false)}><Icon name="info" size={14} /></button>)}
       </div>
-      <div className="v">{value}</div>
+      <div className="v"><CountUp text={value} /></div>
       {delta && <div className={`d ${tone ?? ''}`}>{delta}</div>}
       {open && def && <div className="pop" role="tooltip"><b>How “{label}” is calculated</b>{def}</div>}
     </div>

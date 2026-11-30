@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '../state/store';
 import { daysBetween } from '../state/selectors';
 import { TODAY, people } from '../data/seed';
@@ -17,6 +17,9 @@ export default function Pipeline() {
   const [over, setOver] = useState<DealStage | null>(null);
   const [winning, setWinning] = useState<Deal | null>(null);
   const [adding, setAdding] = useState(false);
+  const [menu, setMenu] = useState<string | null>(null);
+  // One card menu at a time; a click elsewhere or Escape closes it.
+  useEffect(() => { if (!menu) return; const close = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as Element).closest('.deal-menu')) setMenu(null); }; addEventListener('mousedown', close); addEventListener('keydown', close); return () => { removeEventListener('mousedown', close); removeEventListener('keydown', close); }; }, [menu]);
 
   const deals = db.deals.filter((d) => (owner === 'All' || d.owner === owner) && (!stuckOnly || daysBetween(d.stageSince, TODAY) > STUCK));
   const total = db.deals.reduce((s, d) => s + d.value, 0), weighted = db.deals.reduce((s, d) => s + (d.value * d.probability) / 100, 0);
@@ -32,7 +35,7 @@ export default function Pipeline() {
       <div className="filters">
         <label className="chip"><Icon name="people" size={14} />Owner:<select value={owner} onChange={(e) => setOwner(e.target.value)} aria-label="Filter by owner"><option>All</option>{people.slice(0, 4).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <button className={`chip ${stuckOnly ? 'on' : ''}`} aria-pressed={stuckOnly} onClick={() => setStuckOnly(!stuckOnly)}><Icon name="clock" size={14} />Stuck &gt; {STUCK} days</button>
-        <span className="small" style={{ marginLeft: 'auto' }}>Drag a card, or use its menu, to move it. Drop on Won to create the project.</span>
+        <span className="small hint">Drag a card between stages, or use its ⋯ menu. Dropping on Won creates the project.</span>
       </div>
       <div className="kan">
         {STAGES.map((stage) => {
@@ -47,13 +50,13 @@ export default function Pipeline() {
                 const days = daysBetween(d.stageSince, TODAY);
                 return (
                   <article key={d.id} className={`deal ${dragId === d.id ? 'drag' : ''}`} draggable onDragStart={() => setDragId(d.id)} onDragEnd={() => { setDragId(null); setOver(null); }}>
-                    <div><span className="small">{d.client}</span><b className="deal-name">{d.name}</b></div>
+                    <div className="deal-hd"><div><span className="small">{d.client}</span><b className="deal-name">{d.name}</b></div>
+                      <div className="deal-menu"><button className="iconbtn plain" aria-label={`Actions for ${d.name}`} aria-haspopup="menu" aria-expanded={menu === d.id} onClick={() => setMenu(menu === d.id ? null : d.id)}><Icon name="more" size={16} /></button>
+                        {menu === d.id && <div className="menu" role="menu" aria-label={`Actions for ${d.name}`}><span className="menu-h">Move to</span>
+                          {STAGES.filter((s) => s !== stage).map((s) => <button key={s} role="menuitem" onClick={() => { setMenu(null); move(d, s); }}>{s === 'Won' ? 'Won, create project' : s}</button>)}
+                          <hr /><button role="menuitem" className="danger" onClick={() => { setMenu(null); act({ type: 'LOSE_DEAL', id: d.id }, `${d.client} marked as lost`); }}>Mark as lost</button></div>}</div></div>
                     <div className="meta"><b>{rp(d.value)}</b><span className="grow" /><span>{d.probability}%</span></div>
                     <div className="meta"><Avatar id={d.owner} small /><span className="grow" />{days > STUCK ? <span className="down stuck"><Icon name="clock" size={14} />{days} days in stage</span> : <span>{days} days</span>}</div>
-                    <label className="move"><span className="sr-only">Move {d.name} to</span>
-                      <select value="" onChange={(e) => move(d, e.target.value as DealStage)}><option value="">Move to…</option>{STAGES.filter((s) => s !== stage).map((s) => <option key={s}>{s}</option>)}<option disabled>──</option></select>
-                    </label>
-                    <button className="lose" onClick={() => act({ type: 'LOSE_DEAL', id: d.id }, `${d.client} marked as lost`)}>Mark lost</button>
                   </article>);
               })}
               {col.length === 0 && stage !== 'Won' && <p className="small" style={{ padding: 8 }}>{stuckOnly ? 'No stuck deals here.' : 'No deals.'}</p>}
