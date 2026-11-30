@@ -346,3 +346,4 @@ th { background: var(--subtle); border-bottom: 0; color: var(--ink-2); }
 .deal:has(.menu) { z-index: 30; }
 
 .empty-char { height: 150px; width: auto; }
+.sb-char { display: flex; justify-content: center; align-items: flex-end; gap: 2px; width: auto; } .sb-char img { height: 150px; width: auto; }

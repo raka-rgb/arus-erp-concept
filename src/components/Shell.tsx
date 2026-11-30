@@ -32,7 +32,7 @@ export function Shell({ route, crumbs, children }: { route: string; crumbs: [str
                 </a>))}
             </div>))}
         </nav>
-        <img className="sb-char" src={`${import.meta.env.BASE_URL}characters/team-office.webp`} alt="" width={484} height={600} />
+        <div className="sb-char"><img src={`${import.meta.env.BASE_URL}characters/sari-laptop.webp`} alt="" width={175} height={440} /><img src={`${import.meta.env.BASE_URL}characters/bima-form.webp`} alt="" width={165} height={440} /></div>
         <div className="user"><Avatar id="DS" /><div><b>Dewi Santoso</b><span>Head of Business</span></div></div>
       </aside>
       <div className="main">
