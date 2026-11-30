@@ -50,12 +50,20 @@ Changes are saved in your browser's `localStorage`. Nothing is sent anywhere.
 
 ![KPI definition](docs/screens/08-kpi-definition.png)
 
+### On a phone
+
+The sidebar folds into a drawer behind a menu button. KPIs sit two by two, wide tables and charts scroll inside their card, and the pipeline moves one stage at a time.
+
+| | | |
+|---|---|---|
+| ![Overview on a phone](docs/screens/09-mobile-overview.png) | ![Menu drawer](docs/screens/10-mobile-menu.png) | ![Pipeline on a phone](docs/screens/11-mobile-pipeline.png) |
+
 ## Visual language
 
 - **Tone:** calm and dense, for people who read numbers all day.
-- **Colour:** neutral slate with one teal accent (`#0F766E`). Status colours are used only for status: grey, blue, violet, teal, amber, green and red.
+- **Colour:** neutral slate with one teal accent (`#0F766E`). Status colour appears only where money is at risk: amber for due soon and red for overdue. Lifecycle states stay neutral or teal.
 - **Type:** IBM Plex Sans with tabular figures; IBM Plex Mono for codes and invoice numbers.
-- **Layout:** desktop-first at 1440 px, with a dark sidebar and a 64 px top bar.
+- **Layout:** desktop-first at 1440 px, with a floating light sidebar and top bar. It stays responsive down to phones: below 1100 px the sidebar becomes a drawer, and controls reach a 40 px touch target.
 - **Design file:** the same tokens and components were first built in Figma (variables, text styles, icons, status badges, buttons, KPI card and app shell).
 
 ## Tech
