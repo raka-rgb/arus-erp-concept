@@ -344,3 +344,5 @@ th { background: var(--subtle); border-bottom: 0; color: var(--ink-2); }
 .grp:hover { color: var(--ink); }
 .sb-char { margin-top: auto; } .user { margin-top: 0; }
 .deal:has(.menu) { z-index: 30; }
+
+.empty-char { height: 150px; width: auto; }

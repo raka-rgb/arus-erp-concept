@@ -98,6 +98,6 @@ export const Toasts = () => {
   );
 };
 
-export const Empty = ({ title, text, action }: { title: string; text: string; action?: ReactNode }) => (
-  <div className="empty"><div className="empty-ic"><Icon name="search" /></div><h2>{title}</h2><p className="small">{text}</p>{action}</div>
+export const Empty = ({ title, text, action, art }: { title: string; text: string; action?: ReactNode; art?: 'done' | 'wait' }) => (
+  <div className="empty">{art ? <img className="empty-char" src={`${import.meta.env.BASE_URL}characters/${art === 'done' ? 'sari-done' : 'bima-wait'}.webp`} alt="" width={166} height={440} /> : <div className="empty-ic"><Icon name="search" /></div>}<h2>{title}</h2><p className="small">{text}</p>{action}</div>
 );

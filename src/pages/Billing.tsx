@@ -35,7 +35,7 @@ export default function Billing({ openId }: { openId?: string }) {
       </div>
       <div className="tabs" role="tablist">{(Object.keys(lists) as Tab[]).map((t) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t} <i className="n">{lists[t].length}</i></button>)}</div>
       <div className="card flush">
-        {rows.length === 0 ? <Empty title={tab === 'Overdue' ? 'Nothing overdue' : 'Nothing here'} text={tab === 'Overdue' ? 'Every sent invoice is still within its due date.' : 'No invoices in this list.'} /> : (
+        {rows.length === 0 ? <Empty art={tab === 'Overdue' ? 'done' : 'wait'} title={tab === 'Overdue' ? 'Nothing overdue' : 'Nothing here'} text={tab === 'Overdue' ? 'Every sent invoice is still within its due date.' : 'No invoices in this list.'} /> : (
           <table><thead><tr><th>Invoice</th><th>Client · project</th><th>Issued</th><th>Due</th><th className="r">Amount</th><th>Status</th><th className="r">Action</th></tr></thead>
             <tbody>{rows.map((t) => { const p = proj(t); return (
               <tr key={t.id} className={`click ${t.id === openId ? 'sel' : ''}`} onClick={() => (location.hash = `#/billing/${t.id}`)}>

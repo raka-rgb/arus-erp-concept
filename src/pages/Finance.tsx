@@ -54,7 +54,7 @@ export function Payables() {
       </div>
       <div className="tabs" role="tablist">{(['ready', 'hold', 'paid'] as BillState[]).map((t) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => { setTab(t); setSel([]); }}>{labels[t]} <i className="n">{db.bills.filter((b) => billState(db, b) === t).length}</i></button>)}</div>
       <div className="card flush">
-        {rows.length === 0 ? <Empty title={`No bills ${labels[tab].toLowerCase()}`} text={tab === 'ready' ? 'When a client pays a termin, the partner bills it funds appear here.' : 'Nothing in this list.'} /> : (
+        {rows.length === 0 ? <Empty art={tab === 'ready' ? 'wait' : 'done'} title={`No bills ${labels[tab].toLowerCase()}`} text={tab === 'ready' ? 'When a client pays a termin, the partner bills it funds appear here.' : 'Nothing in this list.'} /> : (
           <table><thead><tr>{tab === 'ready' && <th style={{ width: 40 }}><input type="checkbox" aria-label="Select all" checked={sel.length === rows.length} onChange={() => setSel(sel.length === rows.length ? [] : rows.map((r) => r.id))} /></th>}<th>Partner bill</th><th>Project</th><th>Funded by client termin</th><th>Due</th><th className="r">Amount</th><th>Status</th></tr></thead>
             <tbody>{rows.map((b) => { const t = db.termins.find((x) => x.id === b.fundedBy)!; const p = db.projects.find((x) => x.id === b.projectId)!; const soon = !b.paidOn && daysBetween(TODAY, b.due) <= 7; return (
               <tr key={b.id} className={sel.includes(b.id) ? 'sel' : ''}>{tab === 'ready' && <td><input type="checkbox" aria-label={`Select ${b.ref}`} checked={sel.includes(b.id)} onChange={() => toggle(b.id)} /></td>}
