@@ -87,7 +87,10 @@ export function Settings() {
       <div className="ph"><div className="t"><h1>Settings</h1><p className="sub">This is a demo. Changes are saved only in your browser.</p></div></div>
       <section className="card" style={{ maxWidth: 560 }}><h2>Reset demo data</h2><p className="small">Puts every deal, project, invoice and partner bill back to the starting sample data.</p>
         <div><button className="btn danger" onClick={() => { act({ type: 'RESET' }, 'Demo data reset'); location.hash = '#/overview'; }}>Reset demo data</button></div></section>
-      <section className="card" style={{ maxWidth: 560 }}><h2>About Arus</h2><p className="small">Arus is a concept project by Raka Ammarputra, product designer. It explores an ERP for project-based companies where every number has one definition and project status follows the money. All companies, people and figures are invented.</p></section>
+      <section className="card arus-about">
+        <div><h2>About Arus</h2><p className="small">Arus is a concept project by Raka Ammarputra, product designer. It explores an ERP for project-based companies where every number has one definition and project status follows the money. All companies, people and figures are invented.</p></div>
+        <figure className="scene-cast"><img className="scene-cast__bg" src={`${import.meta.env.BASE_URL}characters/new-scene.webp`} alt="" width={1200} height={675} loading="lazy" /><img className="scene-cast__pose" src={`${import.meta.env.BASE_URL}characters/new-pose.webp`} alt="" width={435} height={724} loading="lazy" /></figure>
+      </section>
     </>
   );
 }

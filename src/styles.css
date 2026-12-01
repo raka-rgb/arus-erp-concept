@@ -405,3 +405,14 @@ th { background: var(--subtle); border-bottom: 0; color: var(--ink-2); }
   .sb { visibility: hidden; transition: transform .26s var(--ease), visibility 0s .26s; }
   .nav-open .sb { visibility: visible; transition: transform .26s var(--ease); }
 }
+
+.arus-about { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 24px; max-width: 760px; }
+.arus-about h2 { margin-bottom: 8px; }
+.scene-cast { position: relative; margin: 0; }
+.scene-cast__bg { display: block; width: 100%; height: auto; border-radius: 6px; }
+.scene-cast__pose { position: absolute; left: 6%; bottom: 0; height: 88%; width: auto; filter: drop-shadow(0 10px 12px rgba(15, 23, 42, .25)); }
+@media (max-width: 700px) { .arus-about { grid-template-columns: 1fr; } }
+@media print { .arus-about .scene-cast { display: none; } }
+
+/* Phones: page titles and the footer note sit 16px from the screen edge, like the cards (the shell itself keeps 8px) */
+@media (max-width: 640px) { .ph { padding-inline: 8px; } .note { padding-inline: 8px; } }
