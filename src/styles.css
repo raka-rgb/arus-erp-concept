@@ -47,9 +47,9 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: rou
 .crumb a:hover { color: var(--ink); }
 .crumb b { font-weight: 600; }
 .search { margin-left: auto; width: 320px; height: 36px; border-radius: 8px; background: var(--canvas); display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--ink-3); }
-.search input { border: 0; background: none; outline: 0; flex: 1; color: var(--ink); }
+.search input { border: 0; background: none; outline: 0; flex: 1; align-self: stretch; min-width: 0; color: var(--ink); }
 .search input::placeholder { color: var(--ink-3); }
-.search kbd { font: 500 12px var(--f); }
+.search kbd { font: 500 12px var(--f); color: var(--ink-2); }
 .iconbtn { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: center; color: var(--ink-2); position: relative; background: var(--surface); }
 .iconbtn.plain { border: 0; }
 .iconbtn .pip { position: absolute; top: 7px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); border: 2px solid #fff; }
@@ -281,8 +281,9 @@ body { background: #e9eded; }
 .row:has(> .kpi) > .kpi { border: 1px solid var(--line); border-radius: 14px !important; }
 .kpi .d { align-self: flex-start; padding: 2px 9px; border-radius: 99px; background: var(--subtle); font-weight: 500; }
 .kpi .d.up { background: var(--green-soft); } .kpi .d.down { background: var(--red-soft); }
-.prog { height: 12px; border-radius: 0; background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 7px); }
-.prog i { color: var(--teal); border-radius: 0; background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px) !important; }
+/* Tick bars: a 4px-on/3px-off SVG mask cuts the track and its fill together, so no gradient is needed. */
+.prog { height: 12px; border-radius: 0; background: var(--line); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='12'%3E%3Crect width='4' height='12'/%3E%3C/svg%3E") 0 0 / 7px 12px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='12'%3E%3Crect width='4' height='12'/%3E%3C/svg%3E") 0 0 / 7px 12px repeat-x; }
+.prog i { color: var(--teal); border-radius: 0; background: currentColor !important; }
 .prog i.fill-Opportunity { color: var(--grey); } .prog i.fill-Proposal { color: var(--blue); } .prog i.fill-Negotiation { color: var(--copper); }
 .badge { padding: 3px 10px 3px 8px; border-radius: 99px; }
 .b-opp { background: var(--grey-soft); } .b-pro { background: var(--blue-soft); } .b-neg, .b-con { background: var(--copper-soft); }
