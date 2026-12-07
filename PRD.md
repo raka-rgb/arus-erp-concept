@@ -35,7 +35,7 @@ Status: ✅ built and live.
 | ID | Requirement | Accepted when | Priority | Status |
 | --- | --- | --- | --- | --- |
 | F01 | Overview KPIs | Contracted, invoiced and paid by Month / Quarter / Year, each with a definition panel | Must | ✅ |
-| F02 | Ordered stages | Opportunity → Proposal → Contract → Delivery → Invoiced → Paid → Closed, with no overlapping state | Must | ✅ |
+| F02 | Ordered stages | Sales stages on the pipeline: Opportunity → Proposal → Negotiation → Won. Winning a deal creates the project, whose stages are Contract → Delivery → Invoiced → Paid → Closed. No overlapping state | Must | ✅ |
 | F03 | Pipeline kanban | Drag or keyboard "Move to…"; dropping on Won creates the project and its billing schedule; filter by owner and stuck > 30 days; add deal with validation | Must | ✅ |
 | F04 | Projects list | Search, filter, sort, CSV export | Must | ✅ |
 | F05 | Project detail | Mark milestones done, send invoices, record payments; the status stepper moves with them | Must | ✅ |
