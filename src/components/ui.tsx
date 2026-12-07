@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CountUp } from './count';
 import { people } from '../data/seed';
 import type { ProjectStatus } from '../data/types';
@@ -102,3 +102,18 @@ export const Toasts = () => {
 export const Empty = ({ title, text, action, art }: { title: string; text: string; action?: ReactNode; art?: 'done' | 'wait' }) => (
   <div className="empty">{art ? <img className="empty-char" src={`${import.meta.env.BASE_URL}characters/${art === 'done' ? 'sari-done' : 'bima-wait'}.webp`} alt="" width={166} height={440} /> : <div className="empty-ic"><Icon name="search" /></div>}<h2>{title}</h2><p className="small">{text}</p>{action}</div>
 );
+
+/* Tables arrive like a real fetch: a short skeleton, then rows. Settings can simulate one failed load so the error state can be seen; "Try again" recovers. */
+const SIM_KEY = 'arus-sim-error';
+export const simulateError = (on: boolean) => (on ? sessionStorage.setItem(SIM_KEY, '1') : sessionStorage.removeItem(SIM_KEY));
+export type Load = { state: 'loading' | 'ready' | 'error'; retry: () => void };
+export function useLoad(ms = 450): Load {
+  const [state, setState] = useState<Load['state']>('loading');
+  const [run, setRun] = useState(0);
+  useEffect(() => { setState('loading'); const t = setTimeout(() => setState(sessionStorage.getItem(SIM_KEY) ? 'error' : 'ready'), ms); return () => clearTimeout(t); }, [ms, run]);
+  const retry = useCallback(() => { simulateError(false); setRun((n) => n + 1); }, []);
+  return { state, retry };
+}
+export const TableStatus = ({ load, what, cols = 5 }: { load: Load; what: string; cols?: number }) => load.state === 'error'
+  ? <div className="empty" role="alert"><div className="empty-ic err"><Icon name="alert" /></div><h2>Couldn’t load {what}</h2><p className="small">Nothing was changed. Check your connection and try again.</p><button className="btn s" onClick={load.retry}>Try again</button></div>
+  : <div className="tbl-loading" role="status"><span className="sr-only">Loading {what}…</span><table aria-hidden="true"><tbody>{Array.from({ length: 5 }, (_, r) => <tr key={r}>{Array.from({ length: cols }, (_, c) => <td key={c}><i className="sk" style={{ width: `${c === 0 ? 72 : 36 + ((r * 7 + c * 13) % 40)}%` }} /></td>)}</tr>)}</tbody></table></div>;

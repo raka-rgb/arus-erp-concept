@@ -417,3 +417,9 @@ th { background: var(--subtle); border-bottom: 0; color: var(--ink-2); }
 
 /* Phones: page titles and the footer note sit 16px from the screen edge, like the cards (the shell itself keeps 8px) */
 @media (max-width: 640px) { .ph { padding-inline: 8px; } .note { padding-inline: 8px; } }
+
+/* ---------- PRD F09: table loading skeleton and error state ---------- */
+.tbl-loading table { width: 100%; } .tbl-loading td { padding: 16px 14px; } .tbl-loading td:first-child { padding-left: 20px; }
+.sk { display: block; height: 10px; border-radius: 4px; background: var(--subtle); animation: sk 1.2s ease-in-out infinite; }
+@keyframes sk { 50% { opacity: .5; } }
+.empty-ic.err { background: var(--red-soft); color: var(--red); }

@@ -48,6 +48,20 @@ export const definitions = {
   invoiced: 'Invoices sent to clients in the period, counted on the invoice date, paid or not.',
   paid: 'Cash received from clients in the period, counted on the payment date. Invoices that are sent but unpaid are not included.',
   outstanding: 'Everything invoiced and not yet paid, today. Overdue = past its due date.',
+  // Billing ageing: unpaid invoices grouped by days past their due date, as of today.
+  current: 'Invoices sent and unpaid whose due date has not passed yet.',
+  b30: 'Invoices sent and unpaid, 1 to 30 days past their due date. Counted from the due date to today.',
+  b60: 'Invoices sent and unpaid, 31 to 60 days past their due date.',
+  b90: 'Invoices sent and unpaid, more than 60 days past their due date. These are the first to chase.',
+  // Partner payables: a bill is ready only once the client termin that funds it is paid.
+  ready: 'Partner bills whose funding client termin is already paid, and that we have not paid yet.',
+  hold: 'Partner bills whose funding client termin is not paid yet. They move to Ready to pay by themselves when the client pays.',
+  dueWeek: 'Unpaid partner bills due in the next 7 days, including any already past their due date, ready or on hold.',
+  billsPaid: 'Partner bills we have paid out, counted on the date we paid them.',
+  // Project page: the same termin and bills as Billing and Revenue, filtered to this project.
+  contractValue: 'Sum of every termin on this project, as signed in the contract.',
+  projectPaid: 'Termin the client has paid, counted on the payment date. The percentage is paid ÷ contract value.',
+  partnerCost: 'Every partner bill on this project, paid or not. "Paid" is the part already sent to partners.',
 };
 
 export const monthly = (db: Db) => {

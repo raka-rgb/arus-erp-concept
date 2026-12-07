@@ -3,7 +3,7 @@ import { useStore } from '../state/store';
 import { isOverdue, projectStatus, projectValue, terminsOf } from '../state/selectors';
 import { people } from '../data/seed';
 import type { ProjectStatus } from '../data/types';
-import { Avatar, Badge, Empty, Icon } from '../components/ui';
+import { Avatar, Badge, Empty, Icon, TableStatus, useLoad } from '../components/ui';
 import { date, rp } from '../lib/format';
 
 const TABS: ('All' | ProjectStatus)[] = ['All', 'Contract', 'Delivery', 'Invoiced', 'Paid', 'Closed'];
@@ -12,6 +12,7 @@ export default function Projects({ initialQuery = '' }: { initialQuery?: string 
   const { db } = useStore();
   const [tab, setTab] = useState<(typeof TABS)[number]>('All');
   const [q, setQ] = useState(initialQuery);
+  const load = useLoad();
   const [pm, setPm] = useState('All');
   const [overdueOnly, setOverdueOnly] = useState(false);
   const [sort, setSort] = useState<'value' | 'name'>('value');
@@ -46,7 +47,7 @@ export default function Projects({ initialQuery = '' }: { initialQuery?: string 
         <span className="small" style={{ marginLeft: 'auto' }}>Showing {shown.length} of {rows.length}</span>
       </div>
       <div className="card flush">
-        {shown.length === 0 ? <Empty title="No projects match these filters" text="Try removing a filter, or search by contract number instead." action={<button className="btn s sm" onClick={clear}>Clear filters</button>} /> : (
+        {load.state !== 'ready' ? <TableStatus load={load} what="projects" cols={6} /> : shown.length === 0 ? <Empty title="No projects match these filters" text="Try removing a filter, or search by contract number instead." action={<button className="btn s sm" onClick={clear}>Clear filters</button>} /> : (
           <table>
             <thead><tr><th>Project</th><th>Status</th><th>PM</th><th className="r">Contract value</th><th style={{ width: 190 }}>Client billing</th><th>Next termin</th></tr></thead>
             <tbody>{shown.map((r) => (

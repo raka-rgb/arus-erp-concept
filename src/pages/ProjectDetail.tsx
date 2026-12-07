@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useStore } from '../state/store';
-import { billState, isOverdue, daysOverdue, projectStatus, terminsOf } from '../state/selectors';
+import { billState, definitions, isOverdue, daysOverdue, projectStatus, terminsOf } from '../state/selectors';
 import { people } from '../data/seed';
 import type { Termin } from '../data/types';
 import { Avatar, Badge, Icon, Kpi, Modal } from '../components/ui';
@@ -51,9 +51,9 @@ export default function ProjectDetail({ id }: { id: string }) {
       <div className="row">
         <div className="col-main">
           <div className="row">
-            <Kpi label="Contract value" value={rp(value, 2)} delta={`${ts.length} termin`} />
-            <Kpi label="Paid by client" value={rp(paid, 2)} delta={`${ts.filter((t) => t.status === 'paid').length} of ${ts.length} termin · ${value ? Math.round((paid / value) * 100) : 0}%`} />
-            <Kpi label="Partner cost" value={rp(cost)} delta={`Paid ${rp(costPaid)}`} />
+            <Kpi label="Contract value" value={rp(value, 2)} delta={`${ts.length} termin`} def={definitions.contractValue} />
+            <Kpi label="Paid by client" value={rp(paid, 2)} delta={`${ts.filter((t) => t.status === 'paid').length} of ${ts.length} termin · ${value ? Math.round((paid / value) * 100) : 0}%`} def={definitions.projectPaid} />
+            <Kpi label="Partner cost" value={rp(cost)} delta={`Paid ${rp(costPaid)}`} def={definitions.partnerCost} />
             <Kpi label="Gross margin" value={`${margin.toFixed(1)}%`} delta="(value − partner cost) ÷ value" def="Contract value minus all partner bills on this project, divided by contract value. Internal staff cost is not included." />
           </div>
           <section className="card flush" aria-labelledby="bill-h"><div className="hd pad"><h2 className="grow" id="bill-h">Client billing schedule</h2><span className="small">{next ? `Next: termin ${next.n} ready to invoice` : ''}</span></div>
