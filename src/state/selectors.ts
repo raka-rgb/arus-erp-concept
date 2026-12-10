@@ -23,6 +23,13 @@ export const projectStatus = (db: Db, p: Project): ProjectStatus => {
   return p.start <= TODAY ? 'Delivery' : 'Contract';
 };
 
+/** Unpaid invoices by days past due, as of today. The four buckets never overlap and always add up to Outstanding. */
+export const ageing = (db: Db) => {
+  const open = db.termins.filter((t) => t.status === 'invoiced');
+  const bucket = (lo: number, hi: number) => open.filter((t) => { const d = daysOverdue(t); return d >= lo && d <= hi; });
+  return { open, current: open.filter((t) => !isOverdue(t)), b30: bucket(1, 30), b60: bucket(31, 60), b90: bucket(61, Infinity) };
+};
+
 export type BillState = 'ready' | 'hold' | 'paid';
 export const billState = (db: Db, b: PartnerBill): BillState => {
   if (b.paidOn) return 'paid';

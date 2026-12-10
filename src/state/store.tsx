@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useReducer, useState, useCallback
 import type { Db, Deal, DealStage, Division } from '../data/types';
 import { seed, TODAY } from '../data/seed';
 import { addDays } from '../lib/format';
+import { billState, projectStatus } from './selectors';
 
 const KEY = 'arus-demo-v1';
 
@@ -35,12 +36,13 @@ export function reducer(db: Db, a: Action): Db {
       if (!d) return db;
       const id = `p${db.seq}`;
       const start = addDays(TODAY, 14);
+      // BR-07: the three termin always add up to the deal value; the last one takes the rounding remainder.
       const split: [string, string, number, number][] = [['Down payment', 'Contract signed', 0.3, 7], ['Delivery', 'Main delivery accepted', 0.4, 90], ['Handover', 'Warranty starts', 0.3, 180]];
       return {
         ...next,
         deals: db.deals.filter((x) => x.id !== a.id),
         projects: [...db.projects, { id, code: `PRJ-2026-${db.seq}`, name: `${d.client} ${d.name.toLowerCase()}`, client: d.client, clientPic: 'To be confirmed', contractNo: 'Draft', pm: d.owner, owner: 'DS', division: d.division as Division, start, end: addDays(start, 180) }],
-        termins: [...db.termins, ...split.map(([label, milestone, share, days], i) => ({ id: `${id}-t${i + 1}`, projectId: id, n: i + 1, label, milestone, amount: Math.round(d.value * share), due: addDays(start, days), status: (i === 0 ? 'ready' : 'scheduled') as 'ready' | 'scheduled', reminders: 0 }))],
+        termins: [...db.termins, ...split.map(([label, milestone, share, days], i) => ({ id: `${id}-t${i + 1}`, projectId: id, n: i + 1, label, milestone, amount: i < split.length - 1 ? Math.round(d.value * share) : d.value - split.slice(0, -1).reduce((sum, x) => sum + Math.round(d.value * x[2]), 0), due: addDays(start, days), status: (i === 0 ? 'ready' : 'scheduled') as 'ready' | 'scheduled', reminders: 0 }))],
         activity: log(db, `won the deal and created the project`, id),
       };
     }
@@ -61,10 +63,18 @@ export function reducer(db: Db, a: Action): Db {
       if (!t || t.status !== 'invoiced') return db;
       return { ...next, termins: db.termins.map((x) => (x.id === t.id ? { ...x, status: 'paid', paidOn: TODAY } : x)), activity: log(db, `recorded payment for ${t.invoiceNo}`, t.projectId, 'FL') };
     }
-    case 'APPROVE_BILLS':
-      return { ...next, bills: db.bills.map((b) => (a.ids.includes(b.id) ? { ...b, paidOn: TODAY } : b)), activity: log(db, `approved ${a.ids.length} partner payment${a.ids.length > 1 ? 's' : ''}`) };
-    case 'CLOSE_PROJECT':
-      return { ...next, projects: db.projects.map((p) => (p.id === a.id ? { ...p, closed: true } : p)), activity: log(db, 'closed the project', a.id) };
+    case 'APPROVE_BILLS': {
+      // BR-06: only bills whose funding client termin is paid can be paid out. Bills on hold are ignored, even if selected.
+      const ok = db.bills.filter((b) => a.ids.includes(b.id) && billState(db, b) === 'ready').map((b) => b.id);
+      if (!ok.length) return db;
+      return { ...next, bills: db.bills.map((b) => (ok.includes(b.id) ? { ...b, paidOn: TODAY } : b)), activity: log(db, `approved ${ok.length} partner payment${ok.length > 1 ? 's' : ''}`) };
+    }
+    case 'CLOSE_PROJECT': {
+      // BR-08: a project can be closed only once every termin is paid.
+      const p = db.projects.find((x) => x.id === a.id);
+      if (!p || projectStatus(db, p) !== 'Paid') return db;
+      return { ...next, projects: db.projects.map((x) => (x.id === a.id ? { ...x, closed: true } : x)), activity: log(db, 'closed the project', a.id) };
+    }
     case 'RESTORE':
       return a.db;
     case 'RESET':

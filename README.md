@@ -26,6 +26,21 @@ Management could not tell which number to trust. Arus is my answer to that quest
 4. **Partners are paid back-to-back.** Every partner bill is linked to the client termin that funds it. It stays "On hold" until the client pays, then moves to "Ready to pay" automatically.
 5. **Every consequence is shown before you confirm.** For example, "This releases Rp 240 jt in partner payments." Each change can be undone from the message that follows it.
 
+## Key decisions and trade-offs
+
+| Decision | What I chose not to do, and why | Trade-off I accepted |
+| --- | --- | --- |
+| Status is derived from termin, never edited | A status dropdown is the usual ERP pattern, but it is exactly how Billing and the project page drift apart | No manual override yet. Whether finance needs one (with a reason) is the first thing I would test |
+| A definition one click from every KPI | A separate glossary page is cleaner, but the moment of doubt is at the number, not in a menu | 20 small ⓘ buttons to keep in sync, so all definitions live in one file |
+| Partner bills wait for the client payment automatically | A plain approval queue lets finance pay any bill, which is how money goes out before it comes in | A strategic partner who must be paid early has no path yet |
+| Colour only for money at risk | One colour per stage looks lively, but then red stops meaning "act now" | Pipeline stages are told apart by label and position, not colour |
+| Amounts shortened to B / M on summaries | Full rupiah figures are exact but do not fit a KPI row at 1440px | Summaries round; the project page shows two decimals |
+| Drag and a keyboard "Move to…" menu on the pipeline | Drag-only kanban is faster to build but excludes keyboard users | Two ways to do one thing, so both had to be tested |
+
+## Analysis and business rules
+
+The [analysis pack](docs/analysis.md) has the stakeholders and RACI, the as-is and to-be process, the deal, termin and partner-bill lifecycles, the data model, nine business rules, user stories with acceptance criteria, and a traceability matrix from goals to screens. Every business rule is an automated test (`npm test`). Writing them as tests found three gaps that the UI was hiding, now fixed in the reducer.
+
 ## What you can do in the prototype
 
 | Area | Try this |
@@ -79,6 +94,8 @@ src/
 ```
 
 All derived numbers live in `state/selectors.ts`. Screens never calculate on their own, which is the code-level version of "one definition per number".
+
+The business rules are covered by `src/rules.test.ts` (Vitest). Run them with `npm test`.
 
 ## Run it
 

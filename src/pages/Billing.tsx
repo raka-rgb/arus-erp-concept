@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useStore } from '../state/store';
-import { daysBetween, daysOverdue, definitions, isOverdue } from '../state/selectors';
+import { ageing, daysBetween, daysOverdue, definitions, isOverdue } from '../state/selectors';
 import { TODAY } from '../data/seed';
 import type { Termin } from '../data/types';
 import { Badge, Drawer, Empty, Icon, Kpi, Modal, TableStatus, useLoad } from '../components/ui';
@@ -14,9 +14,7 @@ export default function Billing({ openId }: { openId?: string }) {
   const [confirm, setConfirm] = useState<Termin | null>(null);
   const load = useLoad();
   const proj = (t: Termin) => db.projects.find((p) => p.id === t.projectId)!;
-  const open = db.termins.filter((t) => t.status === 'invoiced');
-  const bucket = (lo: number, hi: number) => open.filter((t) => { const d = daysBetween(t.due, TODAY); return d >= lo && d <= hi; });
-  const current = open.filter((t) => !isOverdue(t)), b30 = bucket(1, 30), b60 = bucket(31, 60), b90 = bucket(61, 9999);
+  const { open, current, b30, b60, b90 } = ageing(db);
   const sum = (ts: Termin[]) => ts.reduce((s, t) => s + t.amount, 0);
   const lists: Record<Tab, Termin[]> = {
     Open: open, Overdue: open.filter(isOverdue), Paid: db.termins.filter((t) => t.status === 'paid').sort((a, b) => (b.paidOn ?? '').localeCompare(a.paidOn ?? '')), 'Ready to send': db.termins.filter((t) => t.status === 'ready'),
